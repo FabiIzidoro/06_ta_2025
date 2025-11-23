@@ -1,0 +1,16 @@
+{
+  "name": "dashboard-monitoramento",
+  "version": "1.0.0",
+  "description": "Sistema de monitoramento de servidores em tempo real",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.17.1",
+    "socket.io": "^4.0.1",
+    "chart.js": "^3.6.0"
+  },
+  "author": "",
+  "license": "ISC"
+}

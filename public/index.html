@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Monitoramento</title>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        #grafico {
+            width: 80%;
+            height: 300px;
+        }
+        #logs {
+            width: 80%;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: scroll;
+            border: 1px solid #ccc;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Monitoramento de Servidores</h1>
+    <div id="grafico">
+        <canvas id="graficoCpu"></canvas>
+    </div>
+    <div id="logs"></div>
+
+    <script>
+        const socket = io();
+
+        // Gráfico de CPU
+        const ctx = document.getElementById('graficoCpu').getContext('2d');
+        const graficoCpu = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],  // Labels do gráfico (tempo)
+                datasets: [{
+                    label: 'Uso de CPU (%)',
+                    data: [],
+                    borderColor: 'rgb(255, 99, 132)',
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Recebe as métricas e atualiza o gráfico
+        socket.on('metricas', (data) => {
+            graficoCpu.data.labels.push(new Date().toLocaleTimeString());
+            graficoCpu.data.datasets[0].data.push(data.cpu);
+            graficoCpu.update();
+        });
+
+        // Recebe os logs e os exibe
+        socket.on('log', (log) => {
+            const logElement = document.createElement('div');
+            logElement.textContent = `[${log.timestamp}] ${log.tipo.toUpperCase()}: ${log.mensagem}`;
+            document.getElementById('logs').appendChild(logElement);
+            document.getElementById('logs').scrollTop = document.getElementById('logs').scrollHeight;
+        });
+    </script>
+</body>
+</html>
